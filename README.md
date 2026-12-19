@@ -1,5 +1,5 @@
-# REVAAA / SHELL — Midnight Violet (v0.4)
-Native Android personal launcher for Ananthajeeth. This is an updated source build, not a tested or signed release APK.
+# YŪGEN Shell — Graphite (v0.5)
+A minimal Android launcher with a graphite-and-sage interface and REVAAA voice commands. This is an updated source build, not a tested or signed release APK.
 
 ## Build on Mac (Apple Silicon)
 1. Install Android Studio (https://developer.android.com/studio).
@@ -11,8 +11,8 @@ Native Android personal launcher for Ananthajeeth. This is an updated source bui
    ```
 4. Clone this repository (or extract the source ZIP). In Terminal:
    ```bash
-   git clone https://github.com/ananthajeethd4-ux/revaaa-shell.git
-   cd revaaa-shell
+   git clone https://github.com/ananthajeethd4-ux/yugen-shell.git
+   cd yugen-shell
    chmod +x build-mac.sh
    ./build-mac.sh
    ```
@@ -23,11 +23,11 @@ Native Android personal launcher for Ananthajeeth. This is an updated source bui
    ~/Library/Android/sdk/platform-tools/adb devices
    ~/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
    ```
-6. Open REVAAA Shell. Choose Quick settings > Choose default home app, select REVAAA Shell. To revert, use the same system default-home settings and select Nothing Launcher. No root is required.
+6. Open YŪGEN Shell. Choose Quick settings > Choose default home app, select YŪGEN Shell. To revert, use the same system default-home settings and select Nothing Launcher. No root is required.
 7. The debug signing key is intended for development. Do not distribute the debug APK as a secure release. Reinstalling with a different signing key can require uninstalling the old app and loses local vault data.
 
 ## Features implemented in source
-- Static original anime wallpaper and custom hand-drawn minimal home icons.
+- Original minimal abstract graphite wallpaper and custom hand-drawn minimal home icons.
 - Clock, date, real battery percentage, app drawer with search, installed-app launching.
 - Swipe down on the home screen for the custom Control Deck, up for applications, right for the command console, left for the Control Deck. The status bar still belongs to Android.
 - Native Android settings shortcuts (not unauthorized direct network toggles); media-volume and launcher-only brightness sliders.
@@ -68,7 +68,7 @@ Manual acceptance checks:
 6. While unlocked press Home, return to recall: password required again. Repeat with screen lock.
 7. Try a screenshot while unlocked; Android should block it. Verify regular launcher still functions.
 8. Force-stop and reopen; recall should restore only after correct password.
-9. Switch back to Nothing Launcher without uninstalling REVAAA.
+9. Switch back to Nothing Launcher without uninstalling YŪGEN.
 
 To run the crypto test on a full JDK:
 ```bash
@@ -84,7 +84,7 @@ Live animated wallpaper, general-purpose generative AI, system-wide quick-settin
 Do not uninstall the original V0.1 APK or clear its storage. Copy this project to a new folder, build it with the same Mac user/debug signing key, and install using adb install -r. Package ID is unchanged and versionCode increased to 2. Recall source and encryption format have not changed. If adb reports a signing mismatch, stop rather than uninstalling; data would be lost.
 
 ### Control Deck
-Swipe downward starting inside the REVAAA home screen, not from the system status bar. Swipe up to open apps. The Control Deck is an animated, blurred anime-background panel with live battery percentage and available RAM, custom line glyphs, media volume, launcher brightness, focus timer, network/display/power/DND links and permissions. Because ordinary launchers cannot replace privileged Android SystemUI, swiping from the actual status bar or in other apps continues to use Nothing OS. Brightness affects only the launcher; network and other restricted controls open the corresponding Android settings.
+Swipe downward starting inside the YŪGEN home screen, not from the system status bar. Swipe up to open apps. The Control Deck is an animated, minimal graphite control panel with live battery percentage and available RAM, custom line glyphs, media volume, launcher brightness, focus timer, network/display/power/DND links and permissions. Because ordinary launchers cannot replace privileged Android SystemUI, swiping from the actual status bar or in other apps continues to use Nothing OS. Brightness affects only the launcher; network and other restricted controls open the corresponding Android settings.
 
 ### Voice assistant
 Select REVAAA on the main screen or in the Control Deck, or type voice. Tap to speak; Android asks for microphone permission on first use. After permission is granted, tap again. Recognition uses the Android on-device recognizer only; if missing or unavailable, type instead. The assistant stops on backgrounding or after a 15-second timeout. Transcript is displayed for review; tap Run confirmed command. Optional speech replies use an installed offline TTS voice, if available. Local intent parsing supports time/date, battery, focus timer, mode labels, launching/searching installed apps, Control Deck and Recall navigation. It is NOT a general-purpose language model; unrestricted shell commands, automatic camera access, password reading and online responses are not implemented. No Internet or CAMERA permission has been added. Direct camera shortcut/command and recognized camera applications ask for confirmation before launching the external camera; other apps manage their own permissions. The assistant never reads Recall contents.
@@ -104,14 +104,20 @@ This release adds a distinct glass-style control centre with 2 wide connectivity
 
 Direct controls (where Android/device allows): media volume and previous/play-pause/next media key events, launcher brightness, local focus timer, ringer mode (sound/vibrate), and flashlight (after explicit confirmation, only CameraManager.setTorchMode, no camera permission or camera opening). Android system brightness and auto rotation request optional WRITE_SETTINGS special access; system brightness sets manual brightness only if user adjusts the slider after granting access. DND requests optional notification-policy access, not notification-reading permissions. Verify statuses after returning to the panel.
 
-Android settings shortcuts: Wi-Fi, Bluetooth, mobile data, airplane mode, hotspot, location, battery saver, eye comfort, dark mode, NFC, casting. Availability depends on Nothing OS; tiles without a reliably available status use neutral styling. Wi-Fi/mobile data highlights indicate the active network transport, not their switch positions. Restricted system actions (Quick Share, screen recording, screenshots and power menu) display how to use the native Android controls, not fake toggles. REVAAA cannot replace SystemUI across apps or intercept the status-bar shade without privileged system integration. It never captures your screen or requests camera, storage, contacts or notification-reading permissions. Microphone permissions remain as before.
+Android settings shortcuts: Wi-Fi, Bluetooth, mobile data, airplane mode, hotspot, location, battery saver, eye comfort, dark mode, NFC, casting. Availability depends on Nothing OS; tiles without a reliably available status use neutral styling. Wi-Fi/mobile data highlights indicate the active network transport, not their switch positions. Restricted system actions (Quick Share, screen recording, screenshots and power menu) display how to use the native Android controls, not fake toggles. YŪGEN cannot replace SystemUI across apps or intercept the status-bar shade without privileged system integration. It never captures your screen or requests camera, storage, contacts or notification-reading permissions. Microphone permissions remain as before.
 
 Upgrade with adb install -r using the same signing key, never uninstall if you wish to retain Recall. Package and encrypted format unchanged; versionCode 3. Test network/settings shortcuts, optional permission denial/grant, rotation, DND, flashlight, player controls, gestures, text/voice and existing Recall with a non-sensitive test note. Source syntax, XML, voice intent and crypto tests passed; APK build/runtime visual inspection not available on this host.
 
 ## V0.4 — System-shell experience
-- First launch offers Android's default Home role dialog. Select REVAAA explicitly. If you declined, tap Activate as default home, or type os. Other Home-capable apps remain installed and enabled; only one app is default Home. Their icons are optionally filtered from REVAAA's app drawer when REVAAA is default.
-- REVAAA's HOME activity is marked excludeFromRecents, same as Recall. Android's own recent-task overview and controls for other apps are protected SystemUI and remain unaffected; an old task thumbnail may need to be dismissed once after updating. The launcher does not force-stop other apps or disable Nothing Launcher.
-- Immersive Home/Control Deck hides only the status bar on REVAAA's own windows, preserving navigation. Swipe down inside Home opens the deck; an actual screen-edge swipe can still reveal Android's native controls. Turn immersive mode off in os if preferred.
+- First launch offers Android's default Home role dialog. Select YŪGEN explicitly. If you declined, tap Activate as default home, or type os. Other Home-capable apps remain installed and enabled; only one app is default Home. Their icons are optionally filtered from YŪGEN's app drawer when YŪGEN is default.
+- YŪGEN's HOME activity is marked excludeFromRecents, same as Recall. Android's own recent-task overview and controls for other apps are protected SystemUI and remain unaffected; an old task thumbnail may need to be dismissed once after updating. The launcher does not force-stop other apps or disable Nothing Launcher.
+- Immersive Home/Control Deck hides only the status bar on YŪGEN's own windows, preserving navigation. Swipe down inside Home opens the deck; an actual screen-edge swipe can still reveal Android's native controls. Turn immersive mode off in os if preferred.
 - Type os for system preferences; type lockscreen for a preview and lock-screen artwork options. Apply only after explicit confirmation. Android's WallpaperManager changes FLAG_LOCK or FLAG_SYSTEM|FLAG_LOCK; this replaces the selected wallpaper. No credentials are collected, no overlay lock screen is installed, no keyguard is dismissed or bypassed. The preview clock is illustrative; actual lock clock, emergency call, camera shortcut, biometrics and PIN are owned by Nothing OS. If you want to change the actual system lock-screen style, use Nothing OS display/lock-screen customization.
 - Package ID and vault files/crypto unchanged, versionCode 4. Use the same debug signing key and adb install -r; never uninstall to update. The Home role may require explicit re-selection after updating.
-- Tests: syntax, XML and crypto/voice unit tests; device behavior still needs verification. Verify Home gesture returns to REVAAA, Recents omits REVAAA itself, real shade can still be opened, edge swipes are safe, wallpaper applies only after consent, Android lock authentication still works, and saved Recall test note decrypts.
+- Tests: syntax, XML and crypto/voice unit tests; device behavior still needs verification. Verify Home gesture returns to YŪGEN, Recents omits YŪGEN itself, real shade can still be opened, edge swipes are safe, wallpaper applies only after consent, Android lock authentication still works, and saved Recall test note decrypts.
+
+## V0.5 — YŪGEN rebrand
+- Graphite surfaces, restrained sage accent, abstract wallpaper, refreshed Y mark, thin-line shortcuts, clean typography, and neutral shell prompt. The voice command assistant remains REVAAA.
+- Application ID, namespace, vault files and crypto are retained for upgrade compatibility; versionCode 5. Use the same signing key and install with adb install -r. Never uninstall if you want to retain existing Recall data. Existing system wallpaper changes only if you explicitly apply the new artwork.
+- This is a launcher, not a custom ROM. Native notification shade, recents and secure keyguard remain Android-controlled. Voice commands are not a general-purpose generative AI.
+- V0.5: XML and shell-script syntax checks passed. A JDK and Android SDK are unavailable on this host, so Java tests, compilation, emulator rendering, and device verification have not been rerun for this revision. The V0.4 tests described above are historical.

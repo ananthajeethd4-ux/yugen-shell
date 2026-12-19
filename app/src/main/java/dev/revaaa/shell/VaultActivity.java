@@ -28,7 +28,7 @@ public class VaultActivity extends Activity {
     private LinearLayout page(String title,String subtitle){
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(Ui.BG);
         LinearLayout l=Ui.col(this);Ui.padding(l,24);scroll.addView(l);setContentView(scroll);
-        l.addView(Ui.mono(this,"REVAAA / RECALL",13,Ui.ACC));Ui.space(l,26);
+        l.addView(Ui.mono(this,"YŪGEN / RECALL",13,Ui.ACC));Ui.space(l,26);
         l.addView(Ui.text(this,title,32,Ui.FG));Ui.space(l,8);l.addView(Ui.text(this,subtitle,15,Ui.MUTED));Ui.space(l,24);return l;
     }
     private EditText password(String hint){
