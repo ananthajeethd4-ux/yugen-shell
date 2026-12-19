@@ -78,8 +78,18 @@ def launch(app: App) -> None:
     else:
         raise RuntimeError("This app target is not supported on this platform")
 
+def assistant_name(system: str | None = None) -> str:
+    return "NOVA" if (system or platform.system()) == "Windows" else "KAI"
+
 def command(raw: str) -> tuple[str, str]:
     raw = raw.strip()
+    name = assistant_name().casefold()
+    if raw.casefold() == name or raw.casefold() == "hey " + name:
+        return "assistant", ""
+    for prefix in ("hey " + name, name):
+        if raw.casefold().startswith(prefix + " ") or raw.casefold().startswith(prefix + ","):
+            raw = raw[len(prefix):].lstrip(" ,")
+            break
     head, _, tail = raw.partition(" ")
     head, tail = head.casefold(), tail.strip()
     if head in {"help","status","apps","home","quick","recall","clear","assistant"} and not tail:

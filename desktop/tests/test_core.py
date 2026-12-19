@@ -1,11 +1,16 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from core import command, parse_desktop_file
+from core import assistant_name, command, parse_desktop_file
 from vault import encrypt, decrypt, atomic_save
 from cryptography.exceptions import InvalidTag
 
 class CoreTests(unittest.TestCase):
+    def test_assistant_names(self):
+        self.assertEqual(assistant_name("Windows"), "NOVA")
+        self.assertEqual(assistant_name("Linux"), "KAI")
+        self.assertEqual(command(assistant_name()), ("assistant",""))
+        self.assertEqual(command("Hey "+assistant_name()+", focus 25"), ("focus","25"))
     def test_commands(self):
         self.assertEqual(command("focus 25"), ("focus","25"))
         self.assertEqual(command("open Firefox"), ("open","Firefox"))

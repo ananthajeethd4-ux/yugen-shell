@@ -5,7 +5,7 @@ import platform
 import tkinter as tk
 from tkinter import messagebox, simpledialog
 import time
-from core import App, command, data_dir, discover_apps, launch
+from core import App, assistant_name, command, data_dir, discover_apps, launch
 from vault import atomic_save, decrypt, encrypt, MAX_TEXT
 
 BG="#0d1110"; PANEL="#1c2320"; BORDER="#343d37"; FG="#f1f3ef"; MUTED="#a7b1aa"; ACC="#c1d4bd"
@@ -17,12 +17,12 @@ class Yugen:
         root.configure(bg=BG)
         root.geometry("1100x720")
         root.minsize(700,560)
-        self.mode="BUILD"; self.deadline=0; self.apps=discover_apps(); self.screen="home"
+        self.assistant_name=assistant_name(); self.mode="BUILD"; self.deadline=0; self.apps=discover_apps(); self.screen="home"
         self.vault_path=data_dir()/"notes.yugen"
         self.vault_window=None
         self.last_activity=0
         self.clock=tk.StringVar(); self.date=tk.StringVar(); self.focus=tk.StringVar()
-        self.log_lines=["YŪGEN Desktop 0.6 · type help"]
+        self.log_lines=["YŪGEN Desktop 0.7 · type help"]
         self.shell=tk.Frame(root,bg=BG);self.shell.pack(fill="both",expand=True,padx=30,pady=25)
         header=tk.Frame(self.shell,bg=BG);header.pack(fill="x",pady=(0,22))
         self.label(header,"Y Ū G E N",size=20,bold=True).pack(side="left")
@@ -54,7 +54,7 @@ class Yugen:
         self.label(stats,"Focus",MUTED,12,bg=PANEL).pack(anchor="w")
         self.label(stats,var=self.focus,size=28,bg=PANEL).pack(anchor="w")
         buttons=tk.Frame(self.body,bg=BG);buttons.pack(fill="x")
-        for label,func in [("⌘   Applications",self.app_view),(">_   Terminal",self.terminal),("◉   REVAAA",self.assistant),("◇   Recall",self.recall)]:
+        for label,func in [("⌘   Applications",self.app_view),(">_   Terminal",self.terminal),("◉   "+self.assistant_name,self.assistant),("◇   Recall",self.recall)]:
             self.button(buttons,label,func).pack(side="left",expand=True,fill="x",padx=(0,8))
         self.label(self.body,"Ctrl + K    Terminal     ·     Esc    Home",MUTED,11).pack(anchor="w",pady=25)
     def app_view(self,query=""):
@@ -133,8 +133,8 @@ class Yugen:
             if a.kind in {"settings","folder","url"}:self.button(row2,a.name,lambda a=a:self.launch(a)).pack(side="left",padx=(0,8))
         self.label(self.body,"Privacy: no background microphone, camera or screen capture.",MUTED,12).pack(anchor="w",pady=10)
     def assistant(self):
-        self.clear("assistant");self.label(self.body,"REVAAA",size=27,bold=True).pack(anchor="w")
-        self.label(self.body,"Local text commands. Desktop voice recognition is not yet implemented.",MUTED,12).pack(anchor="w",pady=8)
+        self.clear("assistant");self.label(self.body,self.assistant_name,size=27,bold=True).pack(anchor="w")
+        self.label(self.body,"Local text commands. Voice recognition is not yet implemented.",MUTED,12).pack(anchor="w",pady=8)
         self.button(self.body,"Open terminal",self.terminal).pack(anchor="w",pady=12)
     def recall(self):
         if self.vault_window is not None:

@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-let mode = "BUILD", deadline = 0, lines = ["YŪGEN Companion · type help"];
+let mode = "BUILD", deadline = 0, lines = ["LUMA · type help"];
 const links = {github:"https://github.com/",calendar:"https://calendar.google.com/",search:"https://www.google.com/"};
 function update() {
   const now = new Date();
@@ -16,7 +16,9 @@ function render(line) {
   $("output").scrollTop = $("output").scrollHeight;
 }
 function execute(raw) {
-  const cmd = raw.trim().toLowerCase();
+  let cmd = raw.trim().toLowerCase();
+  if (cmd === "luma" || cmd === "hey luma") cmd="help";
+  else cmd=cmd.replace(/^(?:hey )?luma[,:]?\s+/, "");
   if (!cmd) return;
   if (cmd==="help") render("help · status · focus 25 · focus stop · mode study/build/founder · open github/calendar/search · clear");
   else if(cmd==="clear"){lines=[];render();}

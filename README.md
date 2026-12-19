@@ -1,5 +1,5 @@
-# YŪGEN Shell — Cross-platform preview (v0.6)
-A minimal Android launcher with a graphite-and-sage interface and REVAAA voice commands. This is an updated source build, not a tested or signed release APK.
+# YŪGEN Shell — Cross-platform preview (v0.7)
+A minimal Android launcher with a graphite-and-sage interface and SORA voice commands. This is an updated source build, not a tested or signed release APK.
 
 ## Build on Mac (Apple Silicon)
 1. Install Android Studio (https://developer.android.com/studio).
@@ -87,7 +87,7 @@ Do not uninstall the original V0.1 APK or clear its storage. Copy this project t
 Swipe downward starting inside the YŪGEN home screen, not from the system status bar. Swipe up to open apps. The Control Deck is an animated, minimal graphite control panel with live battery percentage and available RAM, custom line glyphs, media volume, launcher brightness, focus timer, network/display/power/DND links and permissions. Because ordinary launchers cannot replace privileged Android SystemUI, swiping from the actual status bar or in other apps continues to use Nothing OS. Brightness affects only the launcher; network and other restricted controls open the corresponding Android settings.
 
 ### Voice assistant
-Select REVAAA on the main screen or in the Control Deck, or type voice. Tap to speak; Android asks for microphone permission on first use. After permission is granted, tap again. Recognition uses the Android on-device recognizer only; if missing or unavailable, type instead. The assistant stops on backgrounding or after a 15-second timeout. Transcript is displayed for review; tap Run confirmed command. Optional speech replies use an installed offline TTS voice, if available. Local intent parsing supports time/date, battery, focus timer, mode labels, launching/searching installed apps, Control Deck and Recall navigation. It is NOT a general-purpose language model; unrestricted shell commands, automatic camera access, password reading and online responses are not implemented. No Internet or CAMERA permission has been added. Direct camera shortcut/command and recognized camera applications ask for confirmation before launching the external camera; other apps manage their own permissions. The assistant never reads Recall contents.
+Select SORA on the main screen or in the Control Deck, or type voice. Tap to speak; Android asks for microphone permission on first use. After permission is granted, tap again. Recognition uses the Android on-device recognizer only; if missing or unavailable, type instead. The assistant stops on backgrounding or after a 15-second timeout. Transcript is displayed for review; tap Run confirmed command. Optional speech replies use an installed offline TTS voice, if available. Local intent parsing supports time/date, battery, focus timer, mode labels, launching/searching installed apps, Control Deck and Recall navigation. It is NOT a general-purpose language model; unrestricted shell commands, automatic camera access, password reading and online responses are not implemented. No Internet or CAMERA permission has been added. Direct camera shortcut/command and recognized camera applications ask for confirmation before launching the external camera; other apps manage their own permissions. The assistant never reads Recall contents.
 
 ### New acceptance checks
 - Swipe down starting inside home and observe custom deck; open Android shade from the actual status bar.
@@ -117,7 +117,7 @@ Upgrade with adb install -r using the same signing key, never uninstall if you w
 - Tests: syntax, XML and crypto/voice unit tests; device behavior still needs verification. Verify Home gesture returns to YŪGEN, Recents omits YŪGEN itself, real shade can still be opened, edge swipes are safe, wallpaper applies only after consent, Android lock authentication still works, and saved Recall test note decrypts.
 
 ## V0.5 — YŪGEN rebrand
-- Graphite surfaces, restrained sage accent, abstract wallpaper, refreshed Y mark, thin-line shortcuts, clean typography, and neutral shell prompt. The voice command assistant remains REVAAA.
+- Graphite surfaces, restrained sage accent, abstract wallpaper, refreshed Y mark, thin-line shortcuts, clean typography, and neutral shell prompt. The assistant is now SORA.
 - Application ID, namespace, vault files and crypto are retained for upgrade compatibility; versionCode 5. Use the same signing key and install with adb install -r. Never uninstall if you want to retain existing Recall data. Existing system wallpaper changes only if you explicitly apply the new artwork.
 - This is a launcher, not a custom ROM. Native notification shade, recents and secure keyguard remain Android-controlled. Voice commands are not a general-purpose generative AI.
 - V0.5: XML and shell-script syntax checks passed. A JDK and Android SDK are unavailable on this host, so Java tests, compilation, emulator rendering, and device verification have not been rerun for this revision. The V0.4 tests described above are historical.
@@ -131,7 +131,7 @@ Upgrade with adb install -r using the same signing key, never uninstall if you w
 | Linux | Desktop launcher | Desktop Linux with Python 3.11+, Tk, GIO and xdg-open; normal window, no compositor or DE replacement. |
 | iPhone / other browsers | Web companion | Installable web app when served over HTTPS, not a default iOS launcher. No installed-app enumeration or device controls. |
 
-The Android module remains v0.5 with its original application ID to protect upgrade compatibility. This repository's cross-platform preview adds independently implemented desktop and browser editions; features are not identical and vaults do not sync.
+The Android module is now v0.6 with its original application ID to protect upgrade compatibility. This repository's cross-platform preview adds independently implemented desktop and browser editions; features are not identical and vaults do not sync.
 
 ### Windows
 Install Python 3.11+ from python.org with the Python Launcher and Tk support. Open the repository's `desktop` folder in PowerShell:
@@ -148,7 +148,7 @@ cd desktop
 ./run-linux.sh
 ```
 
-Desktop features: app discovery from Windows Start Menu shortcuts or Linux desktop entries, local terminal (no arbitrary shell), focus timer, native settings/file/browser shortcuts where supported, REVAAA text commands, and password-encrypted local Recall notes. Desktop voice input, global system quick settings, OS lockscreen replacement and screenshot protection are NOT implemented. Desktop vault format is separate from Android and not independently audited; no cloud sync or password recovery. Notes are saved only on explicit Save and the editor locks on closing or 2 minutes of detected inactivity; Python does not guarantee secure memory erasure. Windows and Linux GUI and native app launching remain untested.
+Desktop features: app discovery from Windows Start Menu shortcuts or Linux desktop entries, local terminal (no arbitrary shell), focus timer, native settings/file/browser shortcuts where supported, NOVA (Windows) / KAI (Linux) text commands, and password-encrypted local Recall notes. Desktop voice input, global system quick settings, OS lockscreen replacement and screenshot protection are NOT implemented. Desktop vault format is separate from Android and not independently audited; no cloud sync or password recovery. Notes are saved only on explicit Save and the editor locks on closing or 2 minutes of detected inactivity; Python does not guarantee secure memory erasure. Windows and Linux GUI and native app launching remain untested.
 
 ### iPhone / browser companion
 Deploy the `companion/` directory to an HTTPS static host, open its URL in Safari and use Add to Home Screen / Open as Web App. For local browser testing, run:
@@ -156,7 +156,7 @@ Deploy the `companion/` directory to an HTTPS static host, open its URL in Safar
 cd companion
 python3 -m http.server 8000
 ```
-Visit http://localhost:8000. The companion is not deployed automatically. It offers clock, focus timer, modes, fixed web shortcuts and safe local commands. It does not access installed applications or system controls, private notes, camera or microphone. The static service worker caches the app files for offline use after the first successful load. The web focus timer and mode reset when the page reloads.
+Visit http://localhost:8000. The companion is not deployed automatically. It offers clock, focus timer, modes, fixed web shortcuts and safe local commands with LUMA. It does not access installed applications or system controls, private notes, camera or microphone. The static service worker caches the app files for offline use after the first successful load. The web focus timer and mode reset when the page reloads.
 
 ### Desktop tests
 ```bash
@@ -164,3 +164,13 @@ cd desktop
 python -m unittest discover -s tests -v
 ```
 Host Python compilation and command parsing, Linux desktop entry parsing, authenticated vault round-trip, wrong-password and tamper checks passed. Actual graphical rendering, Windows integration, Linux application launching and mobile browser installation require platform testing. No APK, EXE, Linux package or iOS IPA is provided by this source preview.
+
+## YŪGEN Intelligence
+| Platform | Assistant | Input |
+|---|---|---|
+| Android | SORA | On-device push-to-talk and text |
+| Windows | NOVA | Local text commands |
+| Linux | KAI | Local text commands |
+| Web / iPhone | LUMA | Local web commands |
+
+These are distinct labels for local command assistants, not separate trained language models. For example, type or say “Hey SORA, open WhatsApp” after activating voice input on Android. On desktop, type “NOVA focus 25” or “KAI focus 25” on the relevant platform; in the companion, type “LUMA focus 25”. There is no background wake-word listener. The legacy Android application ID and Java package remain unchanged solely for upgrade and vault compatibility.

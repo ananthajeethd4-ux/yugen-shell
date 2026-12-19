@@ -5,7 +5,7 @@ import java.util.regex.*;
 final class VoiceAgent {
     static String command(String input){
         String s=input.trim().toLowerCase(Locale.ROOT).replaceAll("[?!.,]+$","").replaceAll("\\s+"," ");
-        s=s.replaceFirst("^(hey revaaa?|hey reva|revaaa?|please)[,.:]?\\s+","").replaceFirst("^please\\s+","");
+        s=s.replaceFirst("^(hey sora|sora|please)[,.:]?\\s+","").replaceFirst("^please\\s+","");
         if(s.equals("help")||s.equals("what can you do"))return "help";
         if(s.equals("status")||s.equals("battery")||s.equals("system status")||s.contains("battery level")||s.matches("(how much|what is my|what's my) battery.*"))return "status";
         if(s.equals("time")||s.equals("what time is it")||s.equals("tell me the time"))return "time";

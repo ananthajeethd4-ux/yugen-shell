@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         View empty=new View(this);empty.setMinimumHeight(Ui.dp(this,75));l.addView(empty,new LinearLayout.LayoutParams(1,0,1));
         focus=Ui.mono(this,"",13,Ui.FG);focus.setPadding(Ui.dp(this,12),Ui.dp(this,10),Ui.dp(this,12),Ui.dp(this,10));focus.setBackground(Ui.shape(this,0xee171b19,16,0xff303a34));l.addView(focus);Ui.space(l,12);
         LinearLayout r1=Ui.row(this);
-        shortcut(r1,"REVAAA","ai",this::assistant);shortcut(r1,"GitHub","git",()->openNamed("GitHub"));shortcut(r1,"Shell","shell",this::terminal);l.addView(r1);Ui.space(l,13);
+        shortcut(r1,"SORA","ai",this::assistant);shortcut(r1,"GitHub","git",()->openNamed("GitHub"));shortcut(r1,"Shell","shell",this::terminal);l.addView(r1);Ui.space(l,13);
         LinearLayout r2=Ui.row(this);
         shortcut(r2,"Camera","camera",this::openCamera);
         shortcut(r2,"Files","files",()->openNamed("files"));shortcut(r2,"Phone","phone",()->safeIntent(new Intent(Intent.ACTION_DIAL)));l.addView(r2);Ui.space(l,17);
@@ -190,12 +190,12 @@ public class MainActivity extends Activity {
         String s=raw.trim();if(s.isEmpty())return;String c=s.toLowerCase(Locale.ROOT);
         if(c.equals("recall")){hideKeyboard();startActivity(new Intent(this,VaultActivity.class));return;}
         if(c.equals("clear")){terminalLines.clear();renderTerminal();return;}
-        if(c.equals("help")){log(c,"help          Commands\nstatus        Device info\napps          App drawer\nopen NAME     Launch app\nfind NAME     Search apps\nfocus MIN     Start timer\nfocus stop    Stop timer\nmode NAME     study/build/founder\nquick         Quick settings\nvoice         Voice assistant\nos            System preferences\nlockscreen    Lock wallpaper\nrecall        Private memories\nhome          Home screen\nclear         Clear output");return;}
+        if(c.equals("help")){log(c,"help          Commands\nstatus        Device info\napps          App drawer\nopen NAME     Launch app\nfind NAME     Search apps\nfocus MIN     Start timer\nfocus stop    Stop timer\nmode NAME     study/build/founder\nquick         Quick settings\nvoice / sora  SORA assistant\nos            System preferences\nlockscreen    Lock wallpaper\nrecall        Private memories\nhome          Home screen\nclear         Clear output");return;}
         if(c.equals("status")){int n=batteryLevel();log(c,"Battery   "+(n<0?"unknown":n+"%")+"\nMode      "+prefs.getString("mode","BUILD")+"\n"+focusText());return;}
         if(c.equals("apps")){drawer("");return;}
         if(c.equals("home")){home();return;}
         if(c.equals("quick")){control();return;}
-        if(c.equals("assistant")||c.equals("voice")){assistant();return;}
+        if(c.equals("assistant")||c.equals("voice")||c.equals("sora")){assistant();return;}
         if(c.equals("os")||c.equals("system")){osSettings();return;}
         if(c.equals("lockscreen")){lockscreen();return;}
         if(c.equals("open camera")){openCamera();return;}
@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
         LinearLayout r5=Ui.row(this);
         miniTile(r5,"Focus","focus",focusRemaining()>0,this::focusDialog);
         miniTile(r5,"Privacy","lock",false,this::privacy);
-        miniTile(r5,"Assistant","ai",false,this::assistant);
+        miniTile(r5,"SORA","ai",false,this::assistant);
         miniTile(r5,"Settings","gear",false,()->settings(Settings.ACTION_SETTINGS));grid.addView(r5);l.addView(grid);Ui.space(l,12);
 
         LinearLayout sliders=Ui.col(this);Ui.padding(sliders,14);sliders.setBackground(Ui.shape(this,0xe71c2320,23,0xff343d37));
@@ -390,16 +390,16 @@ public class MainActivity extends Activity {
         Ui.space(l,10);l.addView(Ui.button(this,"Back to control deck",this::control));
     }
     private void assistant(){
-        screen="assistant";LinearLayout l=page("REVAAA","On-device voice commands");
-        LinearLayout hero=Ui.col(this);hero.setGravity(Gravity.CENTER);Ui.padding(hero,22);hero.setBackground(Ui.shape(this,0xff1b192d,28,0xff50476b));
-        Glyph mic=new Glyph(this,"mic");mic.setBackground(Ui.shape(this,0xff363052,80,0xff7869a2));Ui.padding(mic,22);hero.addView(mic,new LinearLayout.LayoutParams(Ui.dp(this,96),Ui.dp(this,96)));Ui.space(hero,14);
+        screen="assistant";LinearLayout l=page("SORA","On-device voice commands");
+        LinearLayout hero=Ui.col(this);hero.setGravity(Gravity.CENTER);Ui.padding(hero,22);hero.setBackground(Ui.shape(this,0xff1c2320,28,0xff343d37));
+        Glyph mic=new Glyph(this,"mic");mic.setBackground(Ui.shape(this,0xff2d3630,80,0xff53695a));Ui.padding(mic,22);hero.addView(mic,new LinearLayout.LayoutParams(Ui.dp(this,96),Ui.dp(this,96)));Ui.space(hero,14);
         voiceStatus=Ui.text(this,"Ready · microphone off",15,Ui.ACC);voiceStatus.setGravity(Gravity.CENTER);hero.addView(voiceStatus);Ui.space(hero,12);
         hero.addView(Ui.button(this,"Tap to speak",this::requestVoice));Ui.space(hero,7);
         hero.addView(Ui.button(this,"Stop listening",()->{if(voiceSession!=null)voiceSession.pause();voiceStatus.setText("Microphone off");}));l.addView(hero);Ui.space(l,16);
         voiceInput=Ui.input(this,"Say or type a command");voiceInput.setSingleLine(true);voiceInput.setSaveEnabled(false);l.addView(voiceInput);Ui.space(l,8);
         l.addView(Ui.button(this,"Run confirmed command",this::runVoice));Ui.space(l,16);
         l.addView(Ui.text(this,"Try saying…",15,Ui.MUTED));Ui.space(l,6);
-        for(String ex:new String[]{"What is my battery level?","Start a focus session for 25 minutes","Open WhatsApp","Open memories"}){TextView t=Ui.button(this,ex,()->{voiceInput.setText(ex);voiceStatus.setText("Review and run the command.");});l.addView(t);Ui.space(l,6);}
+        for(String ex:new String[]{"Hey SORA, what is my battery level?","Start a focus session for 25 minutes","Open WhatsApp","Open memories"}){TextView t=Ui.button(this,ex,()->{voiceInput.setText(ex);voiceStatus.setText("Review and run the command.");});l.addView(t);Ui.space(l,6);}
         voiceSession=new VoiceSession(this,new VoiceSession.Callback(){public void state(String state){if(voiceStatus!=null)voiceStatus.setText(state);}public void result(String transcript){if(voiceInput!=null){voiceInput.setText(transcript);voiceStatus.setText("Microphone off · review and run");}}});
     }
     private void requestVoice(){
