@@ -1,4 +1,4 @@
-# YŪGEN Shell — Cross-platform preview (v0.7)
+# YŪGEN Shell — Cross-platform preview (v0.8)
 A minimal Android launcher with a graphite-and-sage interface and SORA voice commands. This is an updated source build, not a tested or signed release APK.
 
 ## Build on Mac (Apple Silicon)
@@ -131,7 +131,7 @@ Upgrade with adb install -r using the same signing key, never uninstall if you w
 | Linux | Desktop launcher | Desktop Linux with Python 3.11+, Tk, GIO and xdg-open; normal window, no compositor or DE replacement. |
 | iPhone / other browsers | Web companion | Installable web app when served over HTTPS, not a default iOS launcher. No installed-app enumeration or device controls. |
 
-The Android module is now v0.6 with its original application ID to protect upgrade compatibility. This repository's cross-platform preview adds independently implemented desktop and browser editions; features are not identical and vaults do not sync.
+The Android module is now v0.7 with its original application ID to protect upgrade compatibility. This repository's cross-platform preview adds independently implemented desktop and browser editions; features are not identical and vaults do not sync.
 
 ### Windows
 Install Python 3.11+ from python.org with the Python Launcher and Tk support. Open the repository's `desktop` folder in PowerShell:
@@ -174,3 +174,10 @@ Host Python compilation and command parsing, Linux desktop entry parsing, authen
 | Web / iPhone | LUMA | Local web commands |
 
 These are distinct labels for local command assistants, not separate trained language models. For example, type or say “Hey SORA, open WhatsApp” after activating voice input on Android. On desktop, type “NOVA focus 25” or “KAI focus 25” on the relevant platform; in the companion, type “LUMA focus 25”. There is no background wake-word listener. The legacy Android application ID and Java package remain unchanged solely for upgrade and vault compatibility.
+
+## V0.8 — Appearance customization
+- Android: Settings > Appearance, or enter `appearance` in the terminal. Choose Graphite, Obsidian, Slate, Warm sand, or your own image through Android's document picker. The app copies only your selected image into private storage, scales it to 2048 pixels and re-encodes it without copying original metadata. No broad storage or camera permission is added. The home and deck use the selected wallpaper; applying to the system lock/home screen requires separate confirmation.
+- Choose Pearl, Sage, Ice blue, Sand, Lavender or Rose to recolor built-in launcher shortcuts and inactive Control Deck icons. Installed app logos retain their original colors.
+- Desktop: Appearance tab or terminal command, with local wallpaper presets, photo import and six icon colors. Preferences are saved locally. Changes affect the YŪGEN window only, not OS wallpaper or icons. Photos are limited to 25 MP and downscaled.
+- Web: Appearance section or terminal command. Presets and icon colors persist where localStorage is available. Selected photos are session-only; they are not uploaded. The web companion does not modify the OS wallpaper.
+- Existing Android application ID and encrypted-memory format remain unchanged. Desktop appearance persistence and photo processing tests passed. Android UI/decoder and desktop GUI/mobile browser behavior remain unverified on devices.

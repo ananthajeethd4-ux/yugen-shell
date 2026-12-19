@@ -28,8 +28,12 @@ public class MainActivity extends Activity {
     private VoiceSession voiceSession;
     private TextView voiceStatus;
     private EditText voiceInput;
-    private final static int MIC_REQUEST=802, HOME_REQUEST=803;
+    private final static int MIC_REQUEST=802, HOME_REQUEST=803, WALL_REQUEST=804;
     private boolean wallpaperBusy;
+    private boolean wallpaperImporting;
+    private final String[] wallNames={"Graphite","Obsidian","Slate","Warm sand","Custom photo"};
+    private final String[] iconNames={"Pearl","Sage","Ice blue","Sand","Lavender","Rose"};
+    private final int[] iconColors={0xfff1f3ef,0xffc1d4bd,0xffa2d4ef,0xffe0c6a2,0xffc9bcf1,0xffefaebc};
     private TextView panelBattery,panelRam;
     private final Runnable refresh=new Runnable(){public void run(){updateInfo();tick.postDelayed(this,1000);}};
     @Override public void onCreate(Bundle b){
@@ -65,7 +69,7 @@ public class MainActivity extends Activity {
         try{RoleManager roles=getSystemService(RoleManager.class);if(roles!=null&&roles.isRoleAvailable(RoleManager.ROLE_HOME)){startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME),HOME_REQUEST);return;}}catch(Exception ignored){}
         settings(Settings.ACTION_HOME_SETTINGS);
     }
-    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==HOME_REQUEST){reload();if(isDefaultHome()){toast("YŪGEN is your default Home.");home();}else toast("Default Home was not changed.");}}
+    @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==HOME_REQUEST){reload();if(isDefaultHome()){toast("YŪGEN is your default Home.");home();}else toast("Default Home was not changed.");}else if(request==WALL_REQUEST&&result==RESULT_OK&&data!=null&&data.getData()!=null){importWallpaper(data.getData());}}
 
     private void reload(){
         Intent q=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
@@ -114,7 +118,7 @@ public class MainActivity extends Activity {
     private void home(){
         hideKeyboard();clearRefs();screen="home";
         FrameLayout frame=new FrameLayout(this);
-        ImageView wall=new ImageView(this);wall.setScaleType(ImageView.ScaleType.CENTER_CROP);wall.setImageResource(dev.revaaa.shell.R.drawable.yugen_wallpaper);frame.addView(wall,new FrameLayout.LayoutParams(-1,-1));
+        ImageView wall=new ImageView(this);wall.setScaleType(ImageView.ScaleType.CENTER_CROP);setWallpaperImage(wall);frame.addView(wall,new FrameLayout.LayoutParams(-1,-1));
         View shade=new View(this);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x200b100e,0x000b100e,0x500b100e,0xc90b100e}));frame.addView(shade,new FrameLayout.LayoutParams(-1,-1));
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);
         LinearLayout l=Ui.col(this);Ui.padding(l,20);scroll.addView(l,new ScrollView.LayoutParams(-1,-2));frame.addView(scroll,new FrameLayout.LayoutParams(-1,-1));setContentView(frame);applyBarMode();
@@ -133,7 +137,7 @@ public class MainActivity extends Activity {
         LinearLayout nav=Ui.row(this);TextView a=Ui.button(this,"Apps",()->drawer(""));TextView b=Ui.button(this,"Control deck ↓",this::control);nav.addView(a,new LinearLayout.LayoutParams(0,-2,1));View gap=new View(this);nav.addView(gap,new LinearLayout.LayoutParams(Ui.dp(this,10),1));nav.addView(b,new LinearLayout.LayoutParams(0,-2,1));l.addView(nav);if(!isDefaultHome()){Ui.space(l,8);l.addView(Ui.button(this,"Activate as default home",this::requestHomeRole));}updateInfo();
     }
     private void shortcut(LinearLayout r,String title,String type,Runnable run){
-        LinearLayout cell=Ui.col(this);cell.setGravity(Gravity.CENTER);Ui.padding(cell,8);Glyph g=new Glyph(this,type);g.setBackground(Ui.shape(this,0xe61c2320,17,0xff343d37));Ui.padding(g,11);cell.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,53),Ui.dp(this,53)));Ui.space(cell,5);cell.addView(Ui.text(this,title,12,Ui.FG));cell.setOnClickListener(v->run.run());cell.setFocusable(true);cell.setContentDescription(title);r.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout cell=Ui.col(this);cell.setGravity(Gravity.CENTER);Ui.padding(cell,8);Glyph g=new Glyph(this,type,iconColor());g.setBackground(Ui.shape(this,0xe61c2320,17,0xff343d37));Ui.padding(g,11);cell.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,53),Ui.dp(this,53)));Ui.space(cell,5);cell.addView(Ui.text(this,title,12,Ui.FG));cell.setOnClickListener(v->run.run());cell.setFocusable(true);cell.setContentDescription(title);r.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
     }
     @Override public boolean dispatchTouchEvent(android.view.MotionEvent event){
         if(screen.equals("home")){
@@ -190,13 +194,14 @@ public class MainActivity extends Activity {
         String s=raw.trim();if(s.isEmpty())return;String c=s.toLowerCase(Locale.ROOT);
         if(c.equals("recall")){hideKeyboard();startActivity(new Intent(this,VaultActivity.class));return;}
         if(c.equals("clear")){terminalLines.clear();renderTerminal();return;}
-        if(c.equals("help")){log(c,"help          Commands\nstatus        Device info\napps          App drawer\nopen NAME     Launch app\nfind NAME     Search apps\nfocus MIN     Start timer\nfocus stop    Stop timer\nmode NAME     study/build/founder\nquick         Quick settings\nvoice / sora  SORA assistant\nos            System preferences\nlockscreen    Lock wallpaper\nrecall        Private memories\nhome          Home screen\nclear         Clear output");return;}
+        if(c.equals("help")){log(c,"help          Commands\nstatus        Device info\napps          App drawer\nopen NAME     Launch app\nfind NAME     Search apps\nfocus MIN     Start timer\nfocus stop    Stop timer\nmode NAME     study/build/founder\nquick         Quick settings\nvoice / sora  SORA assistant\nos            System preferences\nappearance    Wallpaper and icons\nlockscreen    Lock wallpaper\nrecall        Private memories\nhome          Home screen\nclear         Clear output");return;}
         if(c.equals("status")){int n=batteryLevel();log(c,"Battery   "+(n<0?"unknown":n+"%")+"\nMode      "+prefs.getString("mode","BUILD")+"\n"+focusText());return;}
         if(c.equals("apps")){drawer("");return;}
         if(c.equals("home")){home();return;}
         if(c.equals("quick")){control();return;}
         if(c.equals("assistant")||c.equals("voice")||c.equals("sora")){assistant();return;}
         if(c.equals("os")||c.equals("system")){osSettings();return;}
+        if(c.equals("appearance")||c.equals("wallpaper")||c.equals("icons")){appearance();return;}
         if(c.equals("lockscreen")){lockscreen();return;}
         if(c.equals("open camera")){openCamera();return;}
         if(c.startsWith("open ")){hideKeyboard();openNamed(s.substring(5));return;}
@@ -209,7 +214,7 @@ public class MainActivity extends Activity {
     private void control(){
         screen="quick";hideKeyboard();clearRefs();
         FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(Ui.BG);
-        ImageView wallpaper=new ImageView(this);wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);wallpaper.setImageResource(R.drawable.yugen_wallpaper);
+        ImageView wallpaper=new ImageView(this);wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);setWallpaperImage(wallpaper);
         if(prefs.getBoolean("deckBlur",false))wallpaper.setRenderEffect(RenderEffect.createBlurEffect(38,38,Shader.TileMode.CLAMP));
         frame.addView(wallpaper,new FrameLayout.LayoutParams(-1,-1));
         View overlay=new View(this);overlay.setBackgroundColor(prefs.getBoolean("deckGlass",false)?0xce0d1110:0xf60d1110);frame.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
@@ -283,13 +288,13 @@ public class MainActivity extends Activity {
     private boolean dndActive(){try{int f=((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).getCurrentInterruptionFilter();return f!=NotificationManager.INTERRUPTION_FILTER_ALL&&f!=NotificationManager.INTERRUPTION_FILTER_UNKNOWN;}catch(Exception e){return false;}}
     private void bigTile(LinearLayout row,String title,String glyph,String sub,boolean active,Runnable run){
         LinearLayout tile=Ui.row(this);Ui.padding(tile,12);tile.setBackground(Ui.shape(this,active?deckAccent():0xe9202823,22,0xff343d37));
-        Glyph g=new Glyph(this,glyph,active?Ui.BG:Ui.FG);tile.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,27),Ui.dp(this,27)));
+        Glyph g=new Glyph(this,glyph,active?Ui.BG:iconColor());tile.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,27),Ui.dp(this,27)));
         LinearLayout words=Ui.col(this);words.setPadding(Ui.dp(this,10),0,0,0);words.addView(Ui.text(this,title,15,active?Ui.BG:Ui.FG));words.addView(Ui.text(this,sub,10,active?0xff243027:Ui.MUTED));tile.addView(words,new LinearLayout.LayoutParams(0,-2,1));tile.setOnClickListener(v->run.run());tile.setFocusable(true);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,Ui.dp(this,70),1);p.setMargins(Ui.dp(this,3),0,Ui.dp(this,3),0);row.addView(tile,p);
     }
     private void miniTile(LinearLayout row,String title,String glyph,boolean active,Runnable run){
         LinearLayout tile=Ui.col(this);tile.setGravity(Gravity.CENTER_HORIZONTAL);tile.setPadding(0,Ui.dp(this,7),0,Ui.dp(this,5));
-        Glyph g=new Glyph(this,glyph,active?Ui.BG:Ui.FG);g.setBackground(Ui.shape(this,active?deckAccent():0xff2d3630,24,0));Ui.padding(g,13);tile.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,48),Ui.dp(this,48)));Ui.space(tile,4);
+        Glyph g=new Glyph(this,glyph,active?Ui.BG:iconColor());g.setBackground(Ui.shape(this,active?deckAccent():0xff2d3630,24,0));Ui.padding(g,13);tile.addView(g,new LinearLayout.LayoutParams(Ui.dp(this,48),Ui.dp(this,48)));Ui.space(tile,4);
         TextView t=Ui.text(this,title,11,Ui.FG);t.setGravity(Gravity.CENTER);t.setMaxLines(2);tile.addView(t,new LinearLayout.LayoutParams(-1,Ui.dp(this,30)));
         tile.setOnClickListener(v->run.run());tile.setFocusable(true);tile.setContentDescription(title+(active?", active":""));row.addView(tile,new LinearLayout.LayoutParams(0,-2,1));
     }
@@ -333,6 +338,93 @@ public class MainActivity extends Activity {
     private void focusDialog(){
         new AlertDialog.Builder(this).setTitle("Focus timer").setItems(new String[]{"25 minutes","50 minutes","Stop timer"},(d,i)->{if(i==2)prefs.edit().remove("focusEnd").apply();else prefs.edit().putLong("focusEnd",System.currentTimeMillis()+(i==0?25:50)*60000L).apply();control();}).show();
     }
+    private int iconColor(){return prefs.getInt("iconColor",Ui.FG);}
+    private String wallChoice(){return prefs.getString("wallpaperChoice","Graphite");}
+    private java.io.File customWall(){return new java.io.File(getFilesDir(),"custom-wallpaper.jpg");}
+    private int[] wallGradient(String choice){
+        if(choice.equals("Obsidian"))return new int[]{0xff070909,0xff252c29};
+        if(choice.equals("Slate"))return new int[]{0xff101b29,0xff263b50};
+        if(choice.equals("Warm sand"))return new int[]{0xff261b15,0xff584535};
+        return null;
+    }
+    private void setWallpaperImage(ImageView image){
+        String choice=wallChoice();int[] gradient=wallGradient(choice);
+        image.setImageDrawable(null);
+        if(gradient!=null){image.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,gradient));return;}
+        if(choice.equals("Custom photo")){
+            Bitmap b=BitmapFactory.decodeFile(customWall().getAbsolutePath());
+            if(b!=null){image.setImageBitmap(b);return;}
+        }
+        image.setImageResource(R.drawable.yugen_wallpaper);
+    }
+    private Bitmap selectedWallpaper(){
+        String choice=wallChoice();int[] gradient=wallGradient(choice);
+        if(gradient!=null){
+            Bitmap bitmap=Bitmap.createBitmap(1080,2400,Bitmap.Config.ARGB_8888);
+            Canvas canvas=new Canvas(bitmap);Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setShader(new LinearGradient(0,0,1080,2400,gradient,null,Shader.TileMode.CLAMP));
+            canvas.drawRect(0,0,1080,2400,paint);return bitmap;
+        }
+        if(choice.equals("Custom photo")){Bitmap b=BitmapFactory.decodeFile(customWall().getAbsolutePath());if(b!=null)return b;}
+        return BitmapFactory.decodeResource(getResources(),R.drawable.yugen_wallpaper);
+    }
+    private void pickWallpaper(){
+        if(wallpaperImporting){toast("Photo is being imported.");return;}
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try{startActivityForResult(intent,WALL_REQUEST);}catch(ActivityNotFoundException e){toast("No image picker available.");}
+    }
+    private void importWallpaper(android.net.Uri uri){
+        if(wallpaperImporting)return;wallpaperImporting=true;
+        toast("Preparing wallpaper…");
+        new Thread(()->{
+            Bitmap bitmap=null;java.io.FileOutputStream output=null;
+            android.util.AtomicFile file=new android.util.AtomicFile(customWall());boolean ok=false;
+            try{
+                bitmap=ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(),uri),(decoder,info,source)->{
+                    int w=info.getSize().getWidth(),h=info.getSize().getHeight();
+                    double scale=Math.min(1.0,2048.0/Math.max(w,h));
+                    decoder.setTargetSize(Math.max(1,(int)(w*scale)),Math.max(1,(int)(h*scale)));
+                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+                output=file.startWrite();
+                if(!bitmap.compress(Bitmap.CompressFormat.JPEG,90,output))throw new java.io.IOException("Image compression failed");
+                file.finishWrite(output);output=null;ok=true;
+            }catch(Exception e){if(output!=null)file.failWrite(output);}
+            finally{if(bitmap!=null)bitmap.recycle();}
+            final boolean success=ok;
+            runOnUiThread(()->{wallpaperImporting=false;if(success)prefs.edit().putString("wallpaperChoice","Custom photo").apply();
+                if(!isFinishing()&&!isDestroyed()){toast(success?"Wallpaper ready":"Could not import this image");if(screen.equals("appearance"))appearance();}});
+        },"yugen-photo-import").start();
+    }
+    private void appearance(){
+        screen="appearance";LinearLayout l=page("Appearance","Personalize the launcher, without changing your device security.");
+        FrameLayout preview=new FrameLayout(this);
+        ImageView image=new ImageView(this);image.setScaleType(ImageView.ScaleType.CENTER_CROP);setWallpaperImage(image);preview.addView(image,new FrameLayout.LayoutParams(-1,-1));
+        View shade=new View(this);shade.setBackgroundColor(0x55000000);preview.addView(shade,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout sample=Ui.col(this);Ui.padding(sample,18);
+        TextView time=Ui.text(this,new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()),46,Ui.FG);sample.addView(time);
+        Ui.space(sample,12);LinearLayout glyphs=Ui.row(this);for(String type:new String[]{"shell","files","ai","camera"}){
+            Glyph g=new Glyph(this,type,iconColor());g.setBackground(Ui.shape(this,0xe61c2320,14,0xff343d37));Ui.padding(g,9);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(Ui.dp(this,44),Ui.dp(this,44));p.rightMargin=Ui.dp(this,8);glyphs.addView(g,p);
+        }sample.addView(glyphs);preview.addView(sample,new FrameLayout.LayoutParams(-1,-1));l.addView(preview,new LinearLayout.LayoutParams(-1,Ui.dp(this,165)));Ui.space(l,18);
+        l.addView(Ui.text(this,"Wallpaper",20,Ui.FG));Ui.space(l,8);
+        for(int i=0;i<4;i++){final String name=wallNames[i];l.addView(Ui.button(this,(wallChoice().equals(name)?"✓  ":"")+name,()->{prefs.edit().putString("wallpaperChoice",name).apply();appearance();}));Ui.space(l,6);}
+        l.addView(Ui.button(this,(wallChoice().equals("Custom photo")?"✓  ":"")+"Choose your own photo",this::pickWallpaper));Ui.space(l,6);
+        if(customWall().exists()&&!wallChoice().equals("Custom photo")){l.addView(Ui.button(this,"Use saved custom photo",()->{prefs.edit().putString("wallpaperChoice","Custom photo").apply();appearance();}));Ui.space(l,6);}
+        l.addView(Ui.text(this,"Only the selected photo is copied into the app. The system wallpaper changes only when you choose Apply in the lock-screen section.",12,Ui.MUTED));Ui.space(l,18);
+        l.addView(Ui.text(this,"Icon color",20,Ui.FG));Ui.space(l,6);
+        for(int i=0;i<iconColors.length;i+=2){
+            LinearLayout row=Ui.row(this);
+            for(int j=i;j<i+2;j++){final int color=iconColors[j];final String name=iconNames[j];
+                TextView button=Ui.button(this,(iconColor()==color?"✓  ":"")+name,()->{prefs.edit().putInt("iconColor",color).apply();appearance();});button.setTextColor(color);
+                LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.rightMargin=Ui.dp(this,5);row.addView(button,p);
+            }l.addView(row);Ui.space(l,6);
+        }
+        l.addView(Ui.text(this,"Changes launcher shortcuts and inactive Control Deck icons. Installed app logos retain their original colors.",12,Ui.MUTED));Ui.space(l,12);
+        l.addView(Ui.button(this,"Apply wallpaper to Android lock screen",this::lockscreen));Ui.space(l,8);
+        l.addView(Ui.button(this,"Reset appearance",()->{prefs.edit().remove("wallpaperChoice").remove("iconColor").apply();appearance();}));
+    }
     private void osSettings(){
         screen="os";LinearLayout l=page("YŪGEN system","Home, appearance and privacy");
         LinearLayout status=Ui.col(this);Ui.padding(status,18);status.setBackground(Ui.shape(this,Ui.PANEL,24,0xff343d37));
@@ -344,6 +436,7 @@ public class MainActivity extends Activity {
         l.addView(Ui.text(this,"Hide the Android status bar in YŪGEN. Edge swipes can still reveal Android's system controls.",13,Ui.MUTED));Ui.space(l,14);
         Switch hide=new Switch(this);hide.setText("Hide other launcher icons");hide.setTextColor(Ui.FG);hide.setChecked(prefs.getBoolean("hideOtherHomes",true));l.addView(hide);hide.setOnCheckedChangeListener((v,value)->{prefs.edit().putBoolean("hideOtherHomes",value).apply();reload();});Ui.space(l,8);
         l.addView(Ui.text(this,"Only filters Home-capable app entries in YŪGEN when it is default. Other launchers remain available in Android Settings.",13,Ui.MUTED));Ui.space(l,18);
+        l.addView(Ui.button(this,"Appearance · wallpaper & icons",this::appearance));Ui.space(l,8);
         l.addView(Ui.button(this,"Customize lock screen wallpaper",this::lockscreen));Ui.space(l,8);
         l.addView(Ui.button(this,"Lock screen security settings",()->settings(Settings.ACTION_SECURITY_SETTINGS)));Ui.space(l,8);
         l.addView(Ui.button(this,"Control deck appearance",()->{control();deckOptions();}));Ui.space(l,8);
@@ -351,7 +444,7 @@ public class MainActivity extends Activity {
     }
     private void lockscreen(){
         screen="lockscreen";LinearLayout l=page("Lock screen appearance","Matching artwork, with your real Android lock screen security");
-        FrameLayout preview=new FrameLayout(this);ImageView img=new ImageView(this);img.setImageResource(R.drawable.yugen_wallpaper);img.setScaleType(ImageView.ScaleType.CENTER_CROP);preview.addView(img,new FrameLayout.LayoutParams(-1,-1));
+        FrameLayout preview=new FrameLayout(this);ImageView img=new ImageView(this);setWallpaperImage(img);img.setScaleType(ImageView.ScaleType.CENTER_CROP);preview.addView(img,new FrameLayout.LayoutParams(-1,-1));
         View tint=new View(this);tint.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x800d1110,0x000d1110,0x800d1110}));preview.addView(tint,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout overlay=Ui.col(this);overlay.setGravity(Gravity.CENTER_HORIZONTAL);Ui.padding(overlay,18);
         overlay.addView(Ui.mono(this,"WALLPAPER PREVIEW",11,Ui.ACC));Ui.space(overlay,20);
@@ -366,7 +459,7 @@ public class MainActivity extends Activity {
     private void confirmWallpaper(int flags){
         if(wallpaperBusy){toast("Wallpaper is being applied.");return;}
         new AlertDialog.Builder(this).setTitle("Change wallpaper?")
-          .setMessage((flags==WallpaperManager.FLAG_LOCK?"Replace your current lock-screen wallpaper":"Replace your home and lock-screen wallpapers")+" with YŪGEN's artwork? Android will keep your existing security settings.")
+          .setMessage((flags==WallpaperManager.FLAG_LOCK?"Replace your current lock-screen wallpaper":"Replace your home and lock-screen wallpapers")+" with your selected YŪGEN wallpaper? Android will keep your existing security settings.")
           .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,w)->applyWallpaper(flags)).show();
     }
     private void applyWallpaper(int flags){
@@ -375,7 +468,7 @@ public class MainActivity extends Activity {
             String message;Bitmap bitmap=null;
             try {WallpaperManager manager=WallpaperManager.getInstance(getApplicationContext());
                 if(!manager.isWallpaperSupported()||!manager.isSetWallpaperAllowed())throw new IllegalStateException("Wallpaper changes not allowed");
-                bitmap=BitmapFactory.decodeResource(getResources(),R.drawable.yugen_wallpaper);if(bitmap==null)throw new IllegalStateException("Artwork unavailable");
+                bitmap=selectedWallpaper();if(bitmap==null)throw new IllegalStateException("Artwork unavailable");
                 int id=manager.setBitmap(bitmap,null,false,flags);message=id!=0?"Wallpaper applied. Lock your phone to see it.":"Android could not apply wallpaper.";
             }catch(Exception ex){message="Wallpaper change unavailable on this device.";}finally{if(bitmap!=null)bitmap.recycle();}
             final String result=message;runOnUiThread(()->{wallpaperBusy=false;if(!isFinishing()&&!isDestroyed())toast(result);});

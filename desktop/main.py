@@ -2,8 +2,11 @@
 from __future__ import annotations
 import datetime as dt
 import platform
+from pathlib import Path
 import tkinter as tk
-from tkinter import messagebox, simpledialog
+from tkinter import messagebox, simpledialog, filedialog
+from PIL import ImageTk, ImageEnhance
+import appearance as look
 import time
 from core import App, assistant_name, command, data_dir, discover_apps, launch
 from vault import atomic_save, decrypt, encrypt, MAX_TEXT
@@ -19,16 +22,17 @@ class Yugen:
         root.minsize(700,560)
         self.assistant_name=assistant_name(); self.mode="BUILD"; self.deadline=0; self.apps=discover_apps(); self.screen="home"
         self.vault_path=data_dir()/"notes.yugen"
+        self.appearance_path=data_dir()/"appearance.json"; self.photo_path=data_dir()/"wallpaper.jpg"; self.look=look.load(self.appearance_path)
         self.vault_window=None
         self.last_activity=0
         self.clock=tk.StringVar(); self.date=tk.StringVar(); self.focus=tk.StringVar()
-        self.log_lines=["YŪGEN Desktop 0.7 · type help"]
+        self.log_lines=["YŪGEN Desktop 0.8 · type help"]
         self.shell=tk.Frame(root,bg=BG);self.shell.pack(fill="both",expand=True,padx=30,pady=25)
         header=tk.Frame(self.shell,bg=BG);header.pack(fill="x",pady=(0,22))
         self.label(header,"Y Ū G E N",size=20,bold=True).pack(side="left")
         self.label(header,platform.system().upper()+"  /  DESKTOP",MUTED,size=10).pack(side="right")
         self.nav=tk.Frame(self.shell,bg=BG);self.nav.pack(fill="x",pady=(0,18))
-        for name,cmd in [("Home",self.home),("Apps",self.app_view),("Terminal",self.terminal),("Control deck",self.control),("Recall",self.recall)]:
+        for name,cmd in [("Home",self.home),("Apps",self.app_view),("Terminal",self.terminal),("Control deck",self.control),("Recall",self.recall),("Appearance",self.appearance)]:
             self.button(self.nav,name,cmd).pack(side="left",padx=(0,7))
         self.body=tk.Frame(self.shell,bg=BG);self.body.pack(fill="both",expand=True)
         root.bind("<Control-k>",lambda e:self.terminal())
@@ -37,8 +41,8 @@ class Yugen:
         self.home();self.tick()
     def label(self,parent,text="",color=FG,size=13,bold=False,var=None,bg=BG):
         return tk.Label(parent,text=text,textvariable=var,fg=color,bg=bg,font=("Arial",size,"bold" if bold else "normal"),anchor="w")
-    def button(self,parent,text,func):
-        return tk.Button(parent,text=text,command=func,bg=PANEL,fg=FG,activebackground=ACC,activeforeground=BG,relief="flat",bd=0,padx=14,pady=10,font=("Arial",11),cursor="hand2",highlightthickness=1,highlightbackground=BORDER)
+    def button(self,parent,text,func,color=FG):
+        return tk.Button(parent,text=text,command=func,bg=PANEL,fg=color,activebackground=ACC,activeforeground=BG,relief="flat",bd=0,padx=14,pady=10,font=("Arial",11),cursor="hand2",highlightthickness=1,highlightbackground=BORDER)
     def card(self,parent):
         return tk.Frame(parent,bg=PANEL,padx=20,pady=18,highlightthickness=1,highlightbackground=BORDER)
     def clear(self,name):
@@ -46,17 +50,49 @@ class Yugen:
         for w in self.body.winfo_children(): w.destroy()
     def home(self):
         self.clear("home")
-        top=tk.Frame(self.body,bg=BG);top.pack(fill="x")
-        self.label(top,var=self.date,color=MUTED,size=15).pack(anchor="w")
-        self.label(top,var=self.clock,size=70).pack(anchor="w")
-        self.label(top,"MODE  /  "+self.mode,color=ACC,size=12,bold=True).pack(anchor="w")
+        top=tk.Canvas(self.body,bg=BG,height=205,highlightthickness=0);top.pack(fill="x")
+        self.home_canvas=top
+        image=ImageEnhance.Brightness(look.wallpaper(self.look,self.photo_path,1250,205)).enhance(.52)
+        self.wall_image=ImageTk.PhotoImage(image);top.create_image(0,0,image=self.wall_image,anchor="nw")
+        self.date_item=top.create_text(25,25,text=self.date.get(),anchor="nw",fill=MUTED,font=("Arial",15))
+        self.clock_item=top.create_text(20,45,text=self.clock.get(),anchor="nw",fill=FG,font=("Arial",70))
+        top.create_text(25,163,text="MODE  /  "+self.mode,anchor="nw",fill=ACC,font=("Arial",12,"bold"))
         stats=self.card(self.body);stats.pack(fill="x",pady=25)
         self.label(stats,"Focus",MUTED,12,bg=PANEL).pack(anchor="w")
         self.label(stats,var=self.focus,size=28,bg=PANEL).pack(anchor="w")
         buttons=tk.Frame(self.body,bg=BG);buttons.pack(fill="x")
         for label,func in [("⌘   Applications",self.app_view),(">_   Terminal",self.terminal),("◉   "+self.assistant_name,self.assistant),("◇   Recall",self.recall)]:
-            self.button(buttons,label,func).pack(side="left",expand=True,fill="x",padx=(0,8))
+            self.button(buttons,label,func,look.COLORS[self.look["icon"]]).pack(side="left",expand=True,fill="x",padx=(0,8))
         self.label(self.body,"Ctrl + K    Terminal     ·     Esc    Home",MUTED,11).pack(anchor="w",pady=25)
+    def appearance(self):
+        self.clear("appearance");self.label(self.body,"Appearance",size=26,bold=True).pack(anchor="w")
+        preview=self.card(self.body);preview.pack(fill="x",pady=8)
+        image=look.wallpaper(self.look,self.photo_path,850,110)
+        self.preview_image=ImageTk.PhotoImage(image);tk.Label(preview,image=self.preview_image,bg=PANEL).pack(fill="x")
+        self.label(preview,"⌘     >_     ◉     ◇",look.COLORS[self.look["icon"]],26,bg=PANEL).pack(anchor="w",pady=5)
+        def set_option(key,value):
+            updated=dict(self.look);updated[key]=value
+            try:look.save(self.appearance_path,updated)
+            except OSError:messagebox.showerror("Appearance","Cannot save preferences.",parent=self.root);return
+            self.look=updated;self.appearance()
+        self.label(self.body,"Wallpaper",size=15,bold=True).pack(anchor="w")
+        row=tk.Frame(self.body,bg=BG);row.pack(fill="x",pady=8)
+        for name in look.WALLS:
+            self.button(row,("✓ " if self.look["wall"]==name else "")+name,lambda n=name:set_option("wall",n)).pack(side="left",padx=(0,5))
+        def choose():
+            file=filedialog.askopenfilename(parent=self.root,filetypes=[("Images","*.jpg *.jpeg *.png *.webp"),("All files","*")])
+            if not file:return
+            try:look.import_photo(Path(file),self.photo_path)
+            except Exception:messagebox.showerror("Wallpaper","Unable to read this image (maximum 25 MP).",parent=self.root);return
+            set_option("wall","Custom photo")
+        self.button(self.body,"Choose photo",choose).pack(anchor="w")
+        if self.photo_path.exists() and self.look["wall"]!="Custom photo":
+            self.button(self.body,"Use saved photo",lambda:set_option("wall","Custom photo")).pack(anchor="w",pady=5)
+        self.label(self.body,"Icon color",size=15,bold=True).pack(anchor="w",pady=(14,0))
+        colors=tk.Frame(self.body,bg=BG);colors.pack(fill="x",pady=8)
+        for name,color in look.COLORS.items():
+            self.button(colors,("✓ " if self.look["icon"]==name else "")+name,lambda n=name:set_option("icon",n),color).pack(side="left",padx=(0,5))
+        self.label(self.body,"Changes only this launcher window. Your operating system wallpaper and app icons are untouched.",MUTED,10).pack(anchor="w",pady=8)
     def app_view(self,query=""):
         self.clear("apps")
         self.label(self.body,"Applications",size=26,bold=True).pack(anchor="w")
@@ -104,7 +140,7 @@ class Yugen:
         op,arg=command(raw)
         if op=="empty":return
         if op=="clear":self.log_lines=[];self.render_log();return
-        if op=="help":self.log("help · status · apps · open NAME · find NAME · focus MIN · focus stop · mode study/build/founder · quick · recall · assistant · home · clear")
+        if op=="help":self.log("help · status · apps · open NAME · find NAME · focus MIN · focus stop · mode study/build/founder · quick · recall · assistant · appearance · home · clear")
         elif op=="status":self.log(f"{platform.system()} · {self.mode} · {self.focus.get()}")
         elif op=="home":self.home()
         elif op=="apps":self.app_view()
@@ -118,6 +154,7 @@ class Yugen:
         elif op=="quick":self.control()
         elif op=="recall":self.recall()
         elif op=="assistant":self.assistant()
+        elif op=="appearance":self.appearance()
         else:self.log("Unknown command. Type help.")
     def control(self):
         self.clear("quick");self.label(self.body,"Control deck",size=27,bold=True).pack(anchor="w")
@@ -172,6 +209,8 @@ class Yugen:
         self.lock_vault=lock;win.protocol("WM_DELETE_WINDOW",lock);win.after(1000,idle);editor.focus_set()
     def tick_state(self):
         now=dt.datetime.now();self.clock.set(now.strftime("%H:%M"));self.date.set(now.strftime("%A, %d %B"))
+        if self.screen=="home" and hasattr(self,"home_canvas"):
+            self.home_canvas.itemconfigure(self.clock_item,text=self.clock.get());self.home_canvas.itemconfigure(self.date_item,text=self.date.get())
         seconds=max(0,int(self.deadline-time.monotonic()+.999))
         self.focus.set(f"{seconds//60:02d}:{seconds%60:02d}" if seconds else "Ready")
     def tick(self):

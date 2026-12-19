@@ -25,6 +25,13 @@
 <pre id="output" aria-live="polite">LUMA · type help</pre>
 <form id="terminal"><label for="command">user@yugen:~$</label><input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="status" maxlength="200"><button type="submit">Run</button></form>
 </section>
+<details class="appearance" id="appearance"><summary>Appearance</summary>
+<div class="settings">
+<label for="wallpaper">Wallpaper</label><select id="wallpaper"><option>Graphite</option><option>Obsidian</option><option>Slate</option><option>Warm sand</option></select>
+<label for="photo">Your photo (session only)</label><input type="file" id="photo" accept="image/*">
+<label for="icon-color">Icon color</label><select id="icon-color"><option>Pearl</option><option>Sage</option><option>Ice blue</option><option>Sand</option><option>Lavender</option><option>Rose</option></select>
+<button id="reset-look" type="button">Reset appearance</button><p id="look-status" class="muted" role="status">Photos stay in this browser tab; no upload.</p>
+</div></details>
 <footer>Web companion · no access to device settings, installed apps, camera or microphone.</footer>
 </main>
 <script src="./app.js" defer></script>

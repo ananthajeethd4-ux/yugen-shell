@@ -92,7 +92,7 @@ def command(raw: str) -> tuple[str, str]:
             break
     head, _, tail = raw.partition(" ")
     head, tail = head.casefold(), tail.strip()
-    if head in {"help","status","apps","home","quick","recall","clear","assistant"} and not tail:
+    if head in {"help","status","apps","home","quick","recall","clear","assistant","appearance"} and not tail:
         return head, ""
     if head in {"open","find"} and tail:
         return head, tail
