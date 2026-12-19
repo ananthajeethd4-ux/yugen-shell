@@ -1,4 +1,4 @@
-# YŪGEN Shell — Graphite (v0.5)
+# YŪGEN Shell — Cross-platform preview (v0.6)
 A minimal Android launcher with a graphite-and-sage interface and REVAAA voice commands. This is an updated source build, not a tested or signed release APK.
 
 ## Build on Mac (Apple Silicon)
@@ -121,3 +121,46 @@ Upgrade with adb install -r using the same signing key, never uninstall if you w
 - Application ID, namespace, vault files and crypto are retained for upgrade compatibility; versionCode 5. Use the same signing key and install with adb install -r. Never uninstall if you want to retain existing Recall data. Existing system wallpaper changes only if you explicitly apply the new artwork.
 - This is a launcher, not a custom ROM. Native notification shade, recents and secure keyguard remain Android-controlled. Voice commands are not a general-purpose generative AI.
 - V0.5: XML and shell-script syntax checks passed. A JDK and Android SDK are unavailable on this host, so Java tests, compilation, emulator rendering, and device verification have not been rerun for this revision. The V0.4 tests described above are historical.
+
+## Platforms
+
+| Platform | Edition | Support |
+|---|---|---|
+| Android | Native Android launcher | Android 12+ (API 31), including compatible Nothing, Samsung, Pixel, Xiaomi, OnePlus and other Android devices. OEM differences require testing. |
+| Windows | Desktop launcher | Windows 10/11 with Python 3.11+ and Tk; normal window, no Explorer replacement. |
+| Linux | Desktop launcher | Desktop Linux with Python 3.11+, Tk, GIO and xdg-open; normal window, no compositor or DE replacement. |
+| iPhone / other browsers | Web companion | Installable web app when served over HTTPS, not a default iOS launcher. No installed-app enumeration or device controls. |
+
+The Android module remains v0.5 with its original application ID to protect upgrade compatibility. This repository's cross-platform preview adds independently implemented desktop and browser editions; features are not identical and vaults do not sync.
+
+### Windows
+Install Python 3.11+ from python.org with the Python Launcher and Tk support. Open the repository's `desktop` folder in PowerShell:
+```powershell
+.\run-windows.bat
+```
+The script makes a local virtual environment and installs the cryptography dependency. It does not change Windows Explorer, startup settings or OS permissions.
+
+### Linux
+Install Python 3.11+, venv, Tk, GIO and xdg-open using your distro's package manager. On Ubuntu/Debian:
+```bash
+sudo apt install python3 python3-venv python3-tk libglib2.0-bin xdg-utils
+cd desktop
+./run-linux.sh
+```
+
+Desktop features: app discovery from Windows Start Menu shortcuts or Linux desktop entries, local terminal (no arbitrary shell), focus timer, native settings/file/browser shortcuts where supported, REVAAA text commands, and password-encrypted local Recall notes. Desktop voice input, global system quick settings, OS lockscreen replacement and screenshot protection are NOT implemented. Desktop vault format is separate from Android and not independently audited; no cloud sync or password recovery. Notes are saved only on explicit Save and the editor locks on closing or 2 minutes of detected inactivity; Python does not guarantee secure memory erasure. Windows and Linux GUI and native app launching remain untested.
+
+### iPhone / browser companion
+Deploy the `companion/` directory to an HTTPS static host, open its URL in Safari and use Add to Home Screen / Open as Web App. For local browser testing, run:
+```bash
+cd companion
+python3 -m http.server 8000
+```
+Visit http://localhost:8000. The companion is not deployed automatically. It offers clock, focus timer, modes, fixed web shortcuts and safe local commands. It does not access installed applications or system controls, private notes, camera or microphone. The static service worker caches the app files for offline use after the first successful load. The web focus timer and mode reset when the page reloads.
+
+### Desktop tests
+```bash
+cd desktop
+python -m unittest discover -s tests -v
+```
+Host Python compilation and command parsing, Linux desktop entry parsing, authenticated vault round-trip, wrong-password and tamper checks passed. Actual graphical rendering, Windows integration, Linux application launching and mobile browser installation require platform testing. No APK, EXE, Linux package or iOS IPA is provided by this source preview.
