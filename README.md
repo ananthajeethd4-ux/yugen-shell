@@ -1,6 +1,14 @@
 # YŪGEN Shell — Cross-platform preview (v0.8)
 A minimal Android launcher with a graphite-and-sage interface and SORA voice commands. This is an updated source build, not a tested or signed release APK.
 
+## Visual preview
+
+![YŪGEN Shell cross-platform concept](docs/images/yugen-cross-platform-concept.jpg)
+
+![YŪGEN Shell Android home, terminal and appearance concept](docs/images/yugen-android-ui-concept.jpg)
+
+*Concept visualizations, not screenshots from a tested device. Actual interfaces and platform support may differ; see the implementation status below.*
+
 ## Build on Mac (Apple Silicon)
 1. Install Android Studio (https://developer.android.com/studio).
 2. In Android Studio SDK Manager install Android SDK Platform 35, Build-Tools 34.0.0, and Platform-Tools. Accept SDK licenses.
